@@ -1,0 +1,32 @@
+name: Sync Daily Developer Vibes to Firestore
+
+on:
+  schedule:
+    - cron: '15 */3 * * *'
+    - timezone: 'Asia/Kolkata'
+  workflow_dispatch:
+
+concurrency:
+  group: sync-daily-vibes
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Fetch vibes and update Firestore
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node scripts/sync-vibes.mjs

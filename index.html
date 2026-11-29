@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Let's Do It! - Viral Arcade & Festive Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col relative overflow-x-hidden">
+
+    <!-- Live Animated Confetti & Sparkle Canvas -->
+    <canvas id="festiveCanvas"></canvas>
+
+    <!-- Header Ad Banner -->
+    <div class="bg-slate-800/80 border-b border-slate-700/50 py-2.5 text-center text-xs text-slate-400 z-10">
+        <span>Advertisement Space (Google AdSense Header Banner)</span>
+    </div>
+
+    <!-- Festive Navbar -->
+    <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2.5">
+                <div class="festive-bg-gradient text-white p-2 rounded-xl font-bold flex items-center justify-center w-10 h-10 shadow-lg shadow-pink-500/20">
+                    <i class="fa-solid fa-firecracker text-sm animate-bounce"></i>
+                </div>
+                <div>
+                    <h1 class="text-base font-extrabold tracking-tight text-white">letsdoit<span class="text-pink-400">.co.in</span></h1>
+                    <span class="text-[9px] uppercase tracking-wider text-amber-400 font-bold">✨ Viral Arcade</span>
+                </div>
+            </div>
+            <nav class="flex items-center gap-1.5 text-xs font-bold text-slate-300 overflow-x-auto py-1">
+                <button onclick="window.switchTab('Math')" id="btnMath" class="px-3 py-1.5 rounded-lg bg-pink-500/20 text-pink-300 border border-pink-500/30 font-bold transition whitespace-nowrap">Math</button>
+                <button onclick="window.switchTab('Reaction')" id="btnReaction" class="px-3 py-1.5 rounded-lg hover:bg-slate-800 transition text-slate-300 whitespace-nowrap">⚡ Reflex Test</button>
+                <button onclick="window.switchTab('Age')" id="btnAge" class="px-3 py-1.5 rounded-lg hover:bg-slate-800 transition text-slate-300 whitespace-nowrap">⏳ Age Calc</button>
+                <button onclick="window.switchTab('Vibe')" id="btnVibe" class="px-3 py-1.5 rounded-lg hover:bg-slate-800 transition text-slate-300 whitespace-nowrap">🔮 Daily Vibe</button>
+                <button onclick="window.switchTab('Word')" id="btnWord" class="px-3 py-1.5 rounded-lg hover:bg-slate-800 transition text-slate-300 whitespace-nowrap">Word Puzzle</button>
+                <button onclick="window.switchTab('Habit')" id="btnHabit" class="px-3 py-1.5 rounded-lg hover:bg-slate-800 transition text-slate-300 whitespace-nowrap">Habits</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="max-w-4xl mx-auto px-4 py-8 flex-grow grid grid-cols-1 md:grid-cols-3 gap-6 w-full z-10">
+
+        <!-- Center Interactive Area -->
+        <div class="md:col-span-2 space-y-6">
+
+            <!-- TAB 1: Math Puzzle -->
+            <div id="tabMath" class="bg-slate-800/90 backdrop-blur-sm p-6 rounded-2xl shadow-xl border border-slate-700/80 block">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-black text-white"><i class="fa-solid fa-calculator text-pink-400 mr-2"></i> Quick Math Challenge</h2>
+                    <span id="mathScore" class="text-xs font-bold bg-pink-500/20 text-pink-300 px-3 py-1 rounded-full border border-pink-500/30">Score: 0</span>
+                </div>
+                <p class="text-xs text-slate-400 mb-6">Solve random equations before the 30-second timer hits zero! Press <b>Enter</b> to submit.</p>
+                <div class="bg-slate-900/60 p-6 rounded-xl border border-slate-700/60 text-center space-y-4">
+                    <div id="mathQuestion" class="text-2xl font-black text-amber-300">Press Start to Play!</div>
+                    <div id="mathInputArea" class="hidden justify-center items-center gap-3">
+                        <input type="number" id="mathAnswer" class="w-32 px-4 py-2 text-center rounded-xl bg-slate-800 border border-slate-600 text-white font-bold text-lg focus:outline-none focus:ring-2 focus:ring-pink-500" placeholder="Answer">
+                        <button onclick="window.checkMath()" class="px-5 py-2 festive-bg-gradient text-white font-bold rounded-xl hover:opacity-90 transition text-sm shadow-md">Submit</button>
+                    </div>
+                    <div id="mathShareArea" class="hidden"></div>
+                    <button id="mathStartBtn" onclick="window.startMath()" class="px-6 py-2.5 festive-bg-gradient text-white font-bold rounded-xl hover:opacity-90 transition text-sm shadow-lg shadow-pink-600/30">Start Game 🚀</button>
+                    <div id="mathTimer" class="text-xs font-bold text-rose-400"></div>
+                </div>
+            </div>
+
+            <!-- TAB 2: Reflex / Reaction Test -->
+            <div id="tabReaction" class="bg-slate-800/90 backdrop-blur-sm p-6 rounded-2xl shadow-xl border border-slate-700/80 hidden space-y-4">
+                <div class="flex items-center justify-between mb-1">
+                    <h2 class="text-sm font-black text-white"><i class="fa-solid fa-bolt text-amber-400 mr-2"></i> Reflex Speed Test</h2>
+                    <span class="text-[10px] font-bold bg-amber-500/20 text-amber-300 px-2.5 py-1 rounded-full border border-amber-500/30 uppercase tracking-wider">Viral Test</span>
+                </div>
+                <p class="text-xs text-slate-400 mb-2">Test your hand-eye coordination in milliseconds!</p>
+
+                <div id="reactionBox" onclick="window.handleReactionClick()" class="bg-slate-900/80 p-12 rounded-2xl border border-slate-700 text-center cursor-pointer select-none transition min-h-[180px] flex flex-col items-center justify-center space-y-2">
+                    <div id="reactionTitle" class="text-base font-bold text-amber-300">Click Here to Start</div>
+                    <div id="reactionDesc" class="text-xs text-slate-400">Wait for the green signal...</div>
+                </div>
+                <div id="reactionShareArea" class="hidden text-center"></div>
+            </div>
+
+            <!-- TAB 3: Exact Age & Milestone Calculator -->
+            <div id="tabAge" class="bg-slate-800/90 backdrop-blur-sm p-6 rounded-2xl shadow-xl border border-slate-700/80 hidden space-y-4">
+                <div class="flex items-center justify-between mb-1">
+                    <h2 class="text-sm font-black text-white"><i class="fa-solid fa-hourglass-start text-emerald-400 mr-2"></i> Exact Time & Age Calculator</h2>
+                </div>
+                <p class="text-xs text-slate-400 mb-4">Discover your exact age in days, months, and minutes!</p>
+
+                <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-700/60 space-y-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 mb-1">Select Your Date of Birth</label>
+                        <input type="date" id="dobInput" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <button onclick="window.calculateAge()" class="w-full py-2.5 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-500 transition text-xs shadow-sm">Calculate Milestones</button>
+                    <div id="ageResult" class="hidden p-3 bg-slate-800 rounded-xl border border-emerald-500/40 text-xs text-emerald-200 space-y-1"></div>
+                </div>
+            </div>
+
+            <!-- TAB 4: Daily Vibe & Fortune Generator -->
+            <div id="tabVibe" class="bg-slate-800/90 backdrop-blur-sm p-6 rounded-2xl shadow-xl border border-slate-700/80 hidden space-y-4">
+                <div class="flex items-center justify-between mb-1">
+                    <h2 class="text-sm font-black text-white"><i class="fa-solid fa-crystal-ball text-purple-400 mr-2"></i> Daily Developer Vibe</h2>
+                    <span class="text-[10px] font-bold bg-purple-500/20 text-purple-300 px-2.5 py-1 rounded-full border border-purple-500/30 uppercase tracking-wider">Daily Spark</span>
+                </div>
+                <p class="text-xs text-slate-400 mb-4">Tap below to reveal your randomized productivity fortune for today!</p>
+                <div class="bg-slate-900/60 p-6 rounded-xl border border-slate-700/60 text-center space-y-4">
+                    <div id="vibeDisplay" class="text-sm font-bold text-purple-300 italic">"Click the button to reveal your daily coding fortune."</div>
+                    <div class="flex flex-wrap justify-center gap-2">
+                        <button type="button" id="vibeRevealBtn" onclick="window.generateVibe()" class="px-6 py-2.5 festive-bg-gradient text-white font-bold rounded-xl hover:opacity-90 transition text-xs shadow-md">
+                            Reveal My Vibe 🔮
+                        </button>
+                        <button type="button" id="vibeCopyBtn" onclick="window.copyCurrentVibe()" class="hidden px-4 py-2.5 bg-slate-700 text-slate-100 font-bold rounded-xl hover:bg-slate-600 border border-slate-600 transition text-xs items-center gap-1.5">
+                            <i id="vibeCopyIcon" class="fa-regular fa-copy text-sm"></i>
+                            <span id="vibeCopyText">Copy</span>
+                        </button>
+                        <button type="button" id="vibeShareBtn" onclick="window.shareCurrentVibe()" class="hidden px-4 py-2.5 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-500 transition text-xs items-center gap-1.5">
+                            <i class="fa-brands fa-whatsapp text-sm"></i> Share Vibe
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 5: Daily Word Scramble Game -->
+            <div id="tabWord" class="bg-slate-800/90 backdrop-blur-sm p-6 rounded-2xl shadow-xl border border-slate-700/80 hidden space-y-4">
+                <div class="flex items-center justify-between mb-1">
+                    <h2 class="text-sm font-black text-white"><i class="fa-solid fa-font text-amber-400 mr-2"></i> Daily Word Scramble</h2>
+                    <span id="wordMessage" class="text-[10px] font-bold bg-amber-500/20 text-amber-300 px-2.5 py-1 rounded-full border border-amber-500/30 uppercase tracking-wider">Unscramble</span>
+                </div>
+                <p class="text-xs text-slate-400 mb-4">Rearrange the scrambled letters to guess the word! Press <b>Enter</b> to guess.</p>
+                <div class="bg-slate-900/60 p-6 rounded-xl border border-slate-700/60 text-center space-y-4">
+                    <div id="scrambledWordBox" class="text-3xl font-black text-amber-300 tracking-widest uppercase">LOADING</div>
+                    <div class="flex justify-center gap-2">
+                        <input type="text" id="wordInput" class="w-44 px-4 py-2 text-center rounded-xl bg-slate-800 border border-slate-600 text-white font-bold text-sm uppercase focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="Your guess">
+                        <button onclick="window.checkWord()" class="px-5 py-2 bg-amber-600 text-white font-bold rounded-xl hover:bg-amber-500 transition text-xs">Guess</button>
+                    </div>
+                    <div id="wordShareArea" class="hidden"></div>
+                    <button onclick="window.loadNewWord()" class="text-xs text-slate-400 hover:text-slate-200 underline">Skip to next word</button>
+                </div>
+            </div>
+
+            <!-- TAB 6: Habit Tracker -->
+            <div id="tabHabit" class="bg-slate-800/90 backdrop-blur-sm p-6 rounded-2xl shadow-xl border border-slate-700/80 hidden space-y-4">
+                <div class="flex items-center justify-between mb-1">
+                    <h2 class="text-sm font-black text-white"><i class="fa-solid fa-check-to-slot text-rose-400 mr-2"></i> Daily Routine Tracker</h2>
+                    <span class="text-[10px] font-bold bg-rose-500/20 text-rose-300 px-2.5 py-1 rounded-full border border-rose-500/30 uppercase tracking-wider">Saved Locally</span>
+                </div>
+                <p class="text-xs text-slate-400 mb-2">Check off your daily goals to build strong productive streaks.</p>
+
+                <div class="flex gap-2 mb-3">
+                    <input type="text" id="newHabitInput" class="flex-grow px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-white text-xs focus:outline-none focus:ring-2 focus:ring-rose-500" placeholder="Add a new daily habit...">
+                    <button onclick="window.addHabit()" class="px-4 py-2 bg-rose-600 text-white font-bold rounded-xl text-xs hover:bg-rose-500 transition">Add</button>
+                </div>
+
+                <div id="habitList" class="space-y-2"></div>
+            </div>
+
+        </div>
+
+        <!-- Sidebar Ad Slot & Featured Academy Link -->
+        <div class="space-y-6">
+            <div class="bg-slate-800/80 border border-slate-700/80 h-64 rounded-2xl flex items-center justify-center text-center p-4 text-xs text-slate-400 shadow-xl">
+                <span>Sidebar Ad Slot<br>(Google AdSense Display Ad)</span>
+            </div>
+
+            <!-- Cross-link to Swanandi Kala Manch -->
+            <div class="bg-gradient-to-br from-pink-950/90 to-slate-800/90 border border-pink-500/30 p-5 rounded-2xl shadow-xl space-y-2.5">
+                <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-pink-300 bg-pink-500/20 px-2.5 py-0.5 rounded-full">Navi Mumbai Spotlight</span>
+                <h3 class="text-sm font-extrabold text-white">Swanandi Kala Manch</h3>
+                <p class="text-xs text-slate-300 leading-relaxed">Classical, semi-classical, folk & Bollywood dance classes in Navi Mumbai led by Sheetal Khairnar.</p>
+                <a href="https://swanandi.letsdoit.co.in/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-pink-300 hover:text-pink-200 pt-1">
+                    Explore Classes <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer Ad Banner -->
+    <div class="bg-slate-800/80 border-t border-slate-700/50 py-4 text-center text-xs text-slate-400 mt-auto z-10">
+        <span>Advertisement Space (Footer Banner)</span>
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
