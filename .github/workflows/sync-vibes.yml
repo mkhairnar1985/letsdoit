@@ -2,7 +2,7 @@ name: Sync Daily Developer Vibes to Firestore
 
 on:
   schedule:
-    - cron: '45 */3 * * *'
+    - cron: '*/6 * * * *'
   workflow_dispatch:
 
 concurrency:
