@@ -84,7 +84,7 @@ async function run() {
     const existing = Array.isArray(snap.data()?.items) ? snap.data().items : [];
 
     // Deduplicate and keep the latest 25 vibes in a single document
-    const merged = [...new Set([...freshVibes, ...existing])].slice(0, 25);
+    const merged = [...new Set([...freshVibes, ...existing])];
 
     await docRef.set({
         items: merged,
