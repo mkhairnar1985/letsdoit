@@ -315,10 +315,28 @@ const vibes = [
 
 let firestoreVibePool = null; // null = not fetched yet, [] = fetched
 
+const SEEN_VIBES_KEY = "letsdoit_seen_vibes_v1";
+
+function getSeenVibes() {
+    try {
+        const raw = localStorage.getItem(SEEN_VIBES_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+}
+
+function saveSeenVibes(seenList) {
+    try {
+        localStorage.setItem(SEEN_VIBES_KEY, JSON.stringify(seenList));
+    } catch {
+        // Ignore storage quota or privacy-mode errors
+    }
+}
 
 async function getFirestoreVibe() {
     try {
-        // Fetch the single 'pool' document once per page visit (1 Firestore read total)
         if (firestoreVibePool === null) {
             const snap = await getDoc(doc(db, "vibe_state", "pool"));
             const items = snap.exists() ? snap.data()?.items : [];
@@ -328,7 +346,19 @@ async function getFirestoreVibe() {
         }
 
         if (firestoreVibePool.length > 0) {
-            return firestoreVibePool[Math.floor(Math.random() * firestoreVibePool.length)];
+            let seen = getSeenVibes().filter(item => firestoreVibePool.includes(item));
+            let unseen = firestoreVibePool.filter(item => !seen.includes(item));
+
+            // If the visitor has seen every vibe in the pool, reset history so the cycle repeats cleanly
+            if (unseen.length === 0) {
+                seen = [];
+                unseen = [...firestoreVibePool];
+            }
+
+            const chosen = unseen[Math.floor(Math.random() * unseen.length)];
+            seen.push(chosen);
+            saveSeenVibes(seen);
+            return chosen;
         }
     } catch (err) {
         console.warn("Firestore vibe read failed, falling back to local vibes:", err);
