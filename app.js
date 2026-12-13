@@ -1,7 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
 import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
-// Paste your Firebase Web App config from Firebase Console -> Project Settings -> Your apps
 const firebaseConfig = {
   apiKey: "AIzaSyDb9O0gO8nI7aMpYVbRUXBDHL1Chr2fHNk",
   authDomain: "letsdoit-cf8b3.firebaseapp.com",
@@ -15,20 +14,25 @@ const firebaseConfig = {
 const firebaseApp = initializeApp(firebaseConfig);
 const db = getFirestore(firebaseApp);
 
-// WhatsApp Share Helper
-window.shareOnWhatsApp = function(textMessage) {
+function buildVibeShareUrl(textMessage) {
     const shareUrl = new URL("https://letsdoit.co.in/");
     if (typeof textMessage === "string" && textMessage.trim()) {
-        // Extract the quoted vibe if textMessage starts with 'My Daily Vibe today: "..."'
         const match = textMessage.match(/^My Daily Vibe today:\s*"([\s\S]*?)"/i);
-        const vibeValue = match ? match[1] : textMessage;
-        shareUrl.searchParams.set("vibe", vibeValue);
+        const vibeValue = match ? match[1].trim() : textMessage.trim();
+        if (vibeValue) {
+            shareUrl.searchParams.set("vibe", vibeValue);
+        }
     }
     shareUrl.hash = "vibes";
+    return shareUrl.toString();
+}
 
-    const fullMessage = `${textMessage}\n\nTry it yourself at: ${shareUrl.toString()}`;
+// WhatsApp Share Helper
+window.shareOnWhatsApp = function(textMessage) {
+    const shareUrl = buildVibeShareUrl(textMessage);
+    const fullMessage = `${textMessage}\n\nTry it yourself at: ${shareUrl}`;
     const encodedText = encodeURIComponent(fullMessage);
-    window.open(`https://api.whatsapp.com/send?text=${encodedText}`, "_blank");
+    window.open(`https://api.whatsapp.com/send?text=${encodedText}`, "_blank", "noopener,noreferrer");
 };
 
 // Live Animated Canvas Script
@@ -167,7 +171,6 @@ let lastReactionMs = null;
 
 const IDLE_BOX_CLASS = "bg-slate-900/80 p-12 rounded-2xl border border-slate-700 text-center cursor-pointer select-none transition min-h-[180px] flex flex-col items-center justify-center space-y-2";
 
-// High-contrast waiting palettes (avoiding bright go-greens so "Wait" never looks like "Click Now")
 const WAIT_THEMES = [
     "bg-rose-900/85 border-rose-500 shadow-lg shadow-rose-900/40",
     "bg-amber-900/85 border-amber-500 shadow-lg shadow-amber-900/40",
@@ -176,7 +179,6 @@ const WAIT_THEMES = [
     "bg-fuchsia-900/85 border-fuchsia-500 shadow-lg shadow-fuchsia-900/40"
 ];
 
-// Vibrant signal palettes when it's time to click
 const GO_THEMES = [
     "bg-emerald-600 border-emerald-300 shadow-lg shadow-emerald-600/50",
     "bg-cyan-600 border-cyan-300 shadow-lg shadow-cyan-600/50",
@@ -308,10 +310,7 @@ window.calculateAge = function() {
     `;
 };
 
-// 4. Daily Developer Vibe (Tech APIs + Fallback + Cooldown + Clipboard Copy)
-const VIBE_BACKOFF_KEY = 'letsdoit_vibe_provider_backoff';
-const VIBE_CACHE_KEY = 'letsdoit_vibe_api_cache';
-
+// 4. Daily Developer Vibe (Firestore Pool + Seen Tracking + Clipboard Copy)
 const vibes = [
     "⚡ Ship Mode: Your code will work on the first try today.",
     "☕ Coffee Boost: Take a short break with tea or coffee—the fix will click.",
@@ -324,7 +323,6 @@ const vibes = [
 ];
 
 let firestoreVibePool = null; // null = not fetched yet, [] = fetched
-
 const SEEN_VIBES_KEY = "letsdoit_seen_vibes_v1";
 
 function getSeenVibes() {
@@ -345,6 +343,15 @@ function saveSeenVibes(seenList) {
     }
 }
 
+function markVibeSeen(vibeText) {
+    if (!vibeText || typeof vibeText !== "string") return;
+    const seen = getSeenVibes();
+    if (!seen.includes(vibeText)) {
+        seen.push(vibeText);
+        saveSeenVibes(seen);
+    }
+}
+
 async function getFirestoreVibe() {
     try {
         if (firestoreVibePool === null) {
@@ -359,7 +366,6 @@ async function getFirestoreVibe() {
             let seen = getSeenVibes().filter(item => firestoreVibePool.includes(item));
             let unseen = firestoreVibePool.filter(item => !seen.includes(item));
 
-            // If the visitor has seen every vibe in the pool, reset history so the cycle repeats cleanly
             if (unseen.length === 0) {
                 seen = [];
                 unseen = [...firestoreVibePool];
@@ -376,43 +382,9 @@ async function getFirestoreVibe() {
     return null;
 }
 
-
-const SIMPLE_DEV_BADGES = [
-    "⚡ Ship Mode",
-    "☕ Focus Boost",
-    "🚀 Launch Vibe",
-    "🛠️ Quick Fix",
-    "💻 Code Flow",
-    "✨ Clean Build"
-];
-
-
-
-
-
-
 let isLoadingVibe = false;
 let currentVibeText = "";
 let copyResetTimer = null;
-
-
-
-
-
-
-
-async function getVibeFromFallbackApis() {
-    for (const provider of VIBE_PROVIDERS) {
-        try {
-            const payload = await fetchJsonWithTimeout(provider.url, 4000);
-            const formatted = provider.format(payload);
-            if (formatted) return formatted;
-        } catch (err) {
-            console.warn(`Vibe provider "${provider.name}" failed, trying next:`, err);
-        }
-    }
-    return null;
-}
 
 function resetCopyButtonState() {
     if (copyResetTimer) {
@@ -435,19 +407,26 @@ function showVibeActionButtons() {
     resetCopyButtonState();
 }
 
+function displayVibe(vibeText) {
+    currentVibeText = vibeText;
+    const display = document.getElementById('vibeDisplay');
+    if (display) {
+        display.innerText = `"${vibeText}"`;
+    }
+    showVibeActionButtons();
+    markVibeSeen(vibeText);
+}
+
 window.generateVibe = async function() {
     if (isLoadingVibe) return;
     isLoadingVibe = true;
 
-    const display = document.getElementById('vibeDisplay');
     const revealBtn = document.getElementById('vibeRevealBtn');
     revealBtn.disabled = true;
 
     const dbVibe = await getFirestoreVibe();
-    currentVibeText = dbVibe || vibes[Math.floor(Math.random() * vibes.length)];
-
-    display.innerText = `"${currentVibeText}"`;
-    showVibeActionButtons();
+    const chosen = dbVibe || vibes[Math.floor(Math.random() * vibes.length)];
+    displayVibe(chosen);
 
     setTimeout(() => {
         isLoadingVibe = false;
@@ -501,7 +480,7 @@ window.shareCurrentVibe = function() {
     }
 };
 
-// 5. Word Scramble Game Logic (with API, Rate Limiter & Local Fallback)
+// 5. Word Scramble Game Logic (with Rate Limiter & Local Fallback)
 const wordList = ["TAILWIND", "FIRESTORE", "JAVASCRIPT", "GITHUB", "VERCEL", "REACT", "FESTIVAL", "DATABASE"];
 let currentWord = "", currentScrambled = "";
 
@@ -564,6 +543,54 @@ function scrambleLetters(word) {
     return shuffled === clean ? clean.split('').reverse().join('') : shuffled;
 }
 
+async function fetchJsonWithTimeout(url, timeoutMs = 4000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+const WORD_PROVIDERS = [
+    {
+        name: "randomapi",
+        url: "https://randomapi.dev/api/words?minLength=5&maxLength=8&count=1",
+        extractWord: (data) => data?.data?.[0]?.word
+    },
+    {
+        name: "random-word-api",
+        url: "https://random-word-api.herokuapp.com/word?number=1",
+        extractWord: (data) => Array.isArray(data) ? data[0] : null
+    },
+    {
+        name: "requiems",
+        url: "https://requiems.xyz/v1/text/words/random",
+        extractWord: (data) => data?.word
+    }
+];
+
+async function getWordFromFallbackApis() {
+    for (const provider of WORD_PROVIDERS) {
+        try {
+            const payload = await fetchJsonWithTimeout(provider.url);
+            const candidate = provider.extractWord(payload);
+            if (typeof candidate === "string") {
+                const lettersOnly = candidate.replace(/[^A-Za-z]/g, "");
+                if (lettersOnly.length >= 4 && lettersOnly.length <= 10) {
+                    return lettersOnly.toUpperCase();
+                }
+            }
+        } catch (err) {
+            console.warn(`Word provider "${provider.name}" failed, trying next:`, err);
+        }
+    }
+    return null;
+}
+
 window.loadNewWord = async function() {
     if (isLoadingWord) return;
     isLoadingWord = true;
@@ -583,20 +610,11 @@ window.loadNewWord = async function() {
         msg.innerText = "Unscramble";
         msg.className = "text-[10px] font-bold bg-amber-500/20 text-amber-300 px-2.5 py-1 rounded-full border border-amber-500/30 uppercase tracking-wider";
 
-        try {
-            const res = await fetch("https://randomapi.dev/api/words?minLength=5&maxLength=8&count=1");
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const json = await res.json();
-            const apiWord = json?.data?.[0]?.word;
-
-            if (apiWord && /^[A-Za-z]+$/.test(apiWord)) {
-                currentWord = apiWord.toUpperCase();
-                usedApi = true;
-            } else {
-                currentWord = wordList[Math.floor(Math.random() * wordList.length)];
-            }
-        } catch (err) {
-            console.warn("Using fallback word list for scramble:", err);
+        const apiWord = await getWordFromFallbackApis();
+        if (apiWord) {
+            currentWord = apiWord;
+            usedApi = true;
+        } else {
             currentWord = wordList[Math.floor(Math.random() * wordList.length)];
         }
     } else {
@@ -681,8 +699,31 @@ window.deleteHabit = function(index) {
     window.renderHabits();
 };
 
-// Enter Key Support for Inputs
+function applySharedVibeFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const sharedVibe = params.get("vibe");
+    if (!sharedVibe || !sharedVibe.trim()) return;
+    displayVibe(sharedVibe.trim());
+}
+
+function syncSectionWithHash() {
+    const hash = window.location.hash.replace(/^#/, "").toLowerCase();
+    if (hash === "vibes") {
+        window.switchTab("Vibe");
+        applySharedVibeFromUrl();
+        const el = document.getElementById("vibes");
+        if (el) {
+            el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+    }
+}
+
+window.addEventListener("hashchange", syncSectionWithHash);
+
+// Enter Key Support & Hash Initialization
 document.addEventListener('DOMContentLoaded', () => {
+    syncSectionWithHash();
+
     const mathInput = document.getElementById('mathAnswer');
     if (mathInput) {
         mathInput.addEventListener('keydown', (e) => {
@@ -713,107 +754,3 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
-
-
-const WORD_PROVIDERS = [
-    {
-        name: "randomapi",
-        url: "https://randomapi.dev/api/words?minLength=5&maxLength=8&count=1",
-        extractWord: (data) => data?.data?.[0]?.word
-    },
-    {
-        name: "random-word-api",
-        url: "https://random-word-api.herokuapp.com/word?number=1",
-        extractWord: (data) => Array.isArray(data) ? data[0] : null
-    },
-    {
-        name: "requiems",
-        url: "https://requiems.xyz/v1/text/words/random",
-        extractWord: (data) => data?.word
-    }
-];
-
-async function getWordFromFallbackApis() {
-    for (const provider of WORD_PROVIDERS) {
-        try {
-            const payload = await fetchJsonWithTimeout(provider.url);
-            const candidate = provider.extractWord(payload);
-            if (typeof candidate === "string") {
-                const lettersOnly = candidate.replace(/[^A-Za-z]/g, "");
-                if (lettersOnly.length >= 4 && lettersOnly.length <= 10) {
-                    return lettersOnly.toUpperCase();
-                }
-            }
-        } catch (err) {
-            console.warn(`Word provider "${provider.name}" failed, trying next:`, err);
-        }
-    }
-    return null;
-}
-
-window.loadNewWord = async function() {
-    if (isLoadingWord) return;
-    isLoadingWord = true;
-
-    const box = document.getElementById('scrambledWordBox');
-    const msg = document.getElementById('wordMessage');
-    const wordInput = document.getElementById('wordInput');
-    wordInput.value = '';
-    document.getElementById('wordShareArea').classList.add('hidden');
-
-    const check = canCallWordApi();
-    let usedApi = false;
-
-    if (check.allowed) {
-        lastApiCallAt = check.now;
-        recordApiCall(check.now);
-        msg.innerText = "Unscramble";
-        msg.className = "text-[10px] font-bold bg-amber-500/20 text-amber-300 px-2.5 py-1 rounded-full border border-amber-500/30 uppercase tracking-wider";
-
-        const apiWord = await getWordFromFallbackApis();
-        if (apiWord) {
-            currentWord = apiWord;
-            usedApi = true;
-        } else {
-            currentWord = wordList[Math.floor(Math.random() * wordList.length)];
-        }
-    } else {
-        currentWord = wordList[Math.floor(Math.random() * wordList.length)];
-        msg.innerText = check.reason;
-        msg.className = "text-[10px] font-bold bg-slate-700 text-slate-300 px-2.5 py-1 rounded-full uppercase tracking-wider";
-    }
-
-    currentScrambled = scrambleLetters(currentWord);
-    box.innerText = currentScrambled;
-    wordInput.focus();
-
-    setTimeout(() => {
-        isLoadingWord = false;
-        if (usedApi) {
-            msg.innerText = "Unscramble";
-            msg.className = "text-[10px] font-bold bg-amber-500/20 text-amber-300 px-2.5 py-1 rounded-full border border-amber-500/30 uppercase tracking-wider";
-        }
-    }, API_RATE_CONFIG.cooldownMs);
-};
-
-function syncSectionWithHash() {
-  const hash = window.location.hash.replace(/^#/, "").toLowerCase();
-  if (hash === "vibes") {
-    // If you have a tab/view switcher function, call it here, e.g.:
-    // activateTab("vibes");
-    const el = document.getElementById("vibes");
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }
-}
-
-window.addEventListener("DOMContentLoaded", syncSectionWithHash);
-window.addEventListener("hashchange", syncSectionWithHash);
-
-function buildVibeShareUrl(vibeText) {
-  const url = new URL(window.location.origin + window.location.pathname);
-  url.searchParams.set("vibe", vibeText);
-  url.hash = "vibes";
-  return url.toString();
-}
