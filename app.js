@@ -17,8 +17,18 @@ const db = getFirestore(firebaseApp);
 
 // WhatsApp Share Helper
 window.shareOnWhatsApp = function(textMessage) {
-    const encodedText = encodeURIComponent(textMessage + "\n\nTry it yourself at: https://letsdoit.co.in");
-    window.open(`https://api.whatsapp.com/send?text=${encodedText}`, '_blank');
+    const shareUrl = new URL("https://letsdoit.co.in/");
+    if (typeof textMessage === "string" && textMessage.trim()) {
+        // Extract the quoted vibe if textMessage starts with 'My Daily Vibe today: "..."'
+        const match = textMessage.match(/^My Daily Vibe today:\s*"([\s\S]*?)"/i);
+        const vibeValue = match ? match[1] : textMessage;
+        shareUrl.searchParams.set("vibe", vibeValue);
+    }
+    shareUrl.hash = "vibes";
+
+    const fullMessage = `${textMessage}\n\nTry it yourself at: ${shareUrl.toString()}`;
+    const encodedText = encodeURIComponent(fullMessage);
+    window.open(`https://api.whatsapp.com/send?text=${encodedText}`, "_blank");
 };
 
 // Live Animated Canvas Script
@@ -785,3 +795,25 @@ window.loadNewWord = async function() {
         }
     }, API_RATE_CONFIG.cooldownMs);
 };
+
+function syncSectionWithHash() {
+  const hash = window.location.hash.replace(/^#/, "").toLowerCase();
+  if (hash === "vibes") {
+    // If you have a tab/view switcher function, call it here, e.g.:
+    // activateTab("vibes");
+    const el = document.getElementById("vibes");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+}
+
+window.addEventListener("DOMContentLoaded", syncSectionWithHash);
+window.addEventListener("hashchange", syncSectionWithHash);
+
+function buildVibeShareUrl(vibeText) {
+  const url = new URL(window.location.origin + window.location.pathname);
+  url.searchParams.set("vibe", vibeText);
+  url.hash = "vibes";
+  return url.toString();
+}

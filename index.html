@@ -99,28 +99,31 @@
             </div>
 
             <!-- TAB 4: Daily Vibe & Fortune Generator -->
-            <div id="tabVibe" class="bg-slate-800/90 backdrop-blur-sm p-6 rounded-2xl shadow-xl border border-slate-700/80 hidden space-y-4">
-                <div class="flex items-center justify-between mb-1">
-                    <h2 class="text-sm font-black text-white"><i class="fa-solid fa-crystal-ball text-purple-400 mr-2"></i> Daily Developer Vibe</h2>
-                    <span class="text-[10px] font-bold bg-purple-500/20 text-purple-300 px-2.5 py-1 rounded-full border border-purple-500/30 uppercase tracking-wider">Daily Spark</span>
-                </div>
-                <p class="text-xs text-slate-400 mb-4">Tap below to reveal your randomized productivity fortune for today!</p>
-                <div class="bg-slate-900/60 p-6 rounded-xl border border-slate-700/60 text-center space-y-4">
-                    <div id="vibeDisplay" class="text-sm font-bold text-purple-300 italic">"Click the button to reveal your daily coding fortune."</div>
-                    <div class="flex flex-wrap justify-center gap-2">
-                        <button type="button" id="vibeRevealBtn" onclick="window.generateVibe()" class="px-6 py-2.5 festive-bg-gradient text-white font-bold rounded-xl hover:opacity-90 transition text-xs shadow-md">
-                            Reveal My Vibe 🔮
-                        </button>
-                        <button type="button" id="vibeCopyBtn" onclick="window.copyCurrentVibe()" class="hidden px-4 py-2.5 bg-slate-700 text-slate-100 font-bold rounded-xl hover:bg-slate-600 border border-slate-600 transition text-xs items-center gap-1.5">
-                            <i id="vibeCopyIcon" class="fa-regular fa-copy text-sm"></i>
-                            <span id="vibeCopyText">Copy</span>
-                        </button>
-                        <button type="button" id="vibeShareBtn" onclick="window.shareCurrentVibe()" class="hidden px-4 py-2.5 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-500 transition text-xs items-center gap-1.5">
-                            <i class="fa-brands fa-whatsapp text-sm"></i> Share Vibe
-                        </button>
+             <section id="vibes" class="section-vibes">
+                <div id="tabVibe" class="bg-slate-800/90 backdrop-blur-sm p-6 rounded-2xl shadow-xl border border-slate-700/80 hidden space-y-4">
+                    <div class="flex items-center justify-between mb-1">
+                        <h2 class="text-sm font-black text-white"><i class="fa-solid fa-crystal-ball text-purple-400 mr-2"></i> Daily Developer Vibe</h2>
+                        <span class="text-[10px] font-bold bg-purple-500/20 text-purple-300 px-2.5 py-1 rounded-full border border-purple-500/30 uppercase tracking-wider">Daily Spark</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mb-4">Tap below to reveal your randomized productivity fortune for today!</p>
+                    <div class="bg-slate-900/60 p-6 rounded-xl border border-slate-700/60 text-center space-y-4">
+                        <div id="vibeDisplay" class="text-sm font-bold text-purple-300 italic">"Click the button to reveal your daily coding fortune."</div>
+                        <div class="flex flex-wrap justify-center gap-2">
+                            <button type="button" id="vibeRevealBtn" onclick="window.generateVibe()" class="px-6 py-2.5 festive-bg-gradient text-white font-bold rounded-xl hover:opacity-90 transition text-xs shadow-md">
+                                Reveal My Vibe 🔮
+                            </button>
+                            <button type="button" id="vibeCopyBtn" onclick="window.copyCurrentVibe()" class="hidden px-4 py-2.5 bg-slate-700 text-slate-100 font-bold rounded-xl hover:bg-slate-600 border border-slate-600 transition text-xs items-center gap-1.5">
+                                <i id="vibeCopyIcon" class="fa-regular fa-copy text-sm"></i>
+                                <span id="vibeCopyText">Copy</span>
+                            </button>
+                            <button type="button" id="vibeShareBtn" onclick="window.shareCurrentVibe()" class="hidden px-4 py-2.5 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-500 transition text-xs items-center gap-1.5">
+                                <i class="fa-brands fa-whatsapp text-sm"></i> Share Vibe
+                            </button>
+                        </div>
                     </div>
                 </div>
-            </div>
+             </section>
+            
 
             <!-- TAB 5: Daily Word Scramble Game -->
             <div id="tabWord" class="bg-slate-800/90 backdrop-blur-sm p-6 rounded-2xl shadow-xl border border-slate-700/80 hidden space-y-4">
