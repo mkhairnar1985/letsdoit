@@ -14,22 +14,15 @@ const firebaseConfig = {
 const firebaseApp = initializeApp(firebaseConfig);
 const db = getFirestore(firebaseApp);
 
-function buildVibeShareUrl(textMessage) {
+function buildVibeShareUrl() {
     const shareUrl = new URL("https://letsdoit.co.in/");
-    if (typeof textMessage === "string" && textMessage.trim()) {
-        const match = textMessage.match(/^My Daily Vibe today:\s*"([\s\S]*?)"/i);
-        const vibeValue = match ? match[1].trim() : textMessage.trim();
-        if (vibeValue) {
-            shareUrl.searchParams.set("vibe", vibeValue);
-        }
-    }
     shareUrl.hash = "vibes";
     return shareUrl.toString();
 }
 
 // WhatsApp Share Helper
 window.shareOnWhatsApp = function(textMessage) {
-    const shareUrl = buildVibeShareUrl(textMessage);
+    const shareUrl = buildVibeShareUrl();
     const fullMessage = `${textMessage}\n\nTry it yourself at: ${shareUrl}`;
     const encodedText = encodeURIComponent(fullMessage);
     window.open(`https://api.whatsapp.com/send?text=${encodedText}`, "_blank", "noopener,noreferrer");
@@ -474,11 +467,93 @@ window.copyCurrentVibe = async function() {
     }
 };
 
-window.shareCurrentVibe = function() {
-    if (currentVibeText) {
-        window.shareOnWhatsApp(`My Daily Vibe today: "${currentVibeText}" 🔮`);
+window.shareCurrentVibe = async function() {
+    if (!currentVibeText) return;
+
+    const shareUrl = buildVibeShareUrl();
+    const shareMessage = `My Daily Vibe today: "${currentVibeText}" 🔮\n\nTry it yourself at: ${shareUrl}`;
+    const file = await createVibeCardFile(currentVibeText);
+
+    // Best-effort clipboard copy so the text + clickable link are ready to paste if WhatsApp omits text with an image
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(shareMessage);
+        }
+    } catch {
+        // Ignore clipboard permission errors
     }
+
+    if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+        try {
+            await navigator.share({
+                files: [file],
+                text: shareMessage
+            });
+            return;
+        } catch (err) {
+            if (err?.name === "AbortError") return;
+        }
+    }
+
+    if (file) {
+        const downloadUrl = URL.createObjectURL(file);
+        const link = document.createElement("a");
+        link.href = downloadUrl;
+        link.download = "daily-vibe.png";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+    }
+
+    window.shareOnWhatsApp(`My Daily Vibe today: "${currentVibeText}" 🔮`);
 };
+
+async function createVibeCardFile(vibeText) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 600;
+    const ctx = canvas.getContext("2d");
+
+    // Background gradient
+    const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    grad.addColorStop(0, "#1e1b4b");
+    grad.addColorStop(0.5, "#3b0764");
+    grad.addColorStop(1, "#0f172a");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Header & domain
+    ctx.fillStyle = "#f472b6";
+    ctx.font = "bold 28px sans-serif";
+    ctx.fillText("letsdoit.co.in  •  DAILY DEVELOPER VIBE", 72, 96);
+
+    // Vibe quote (wrapped)
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 40px sans-serif";
+    const words = `"${vibeText}"`.split(" ");
+    let line = "";
+    let y = 210;
+    for (const word of words) {
+        const testLine = line ? `${line} ${word}` : word;
+        if (ctx.measureText(testLine).width > canvas.width - 144) {
+            ctx.fillText(line, 72, y);
+            line = word;
+            y += 56;
+        } else {
+            line = testLine;
+        }
+    }
+    if (line) ctx.fillText(line, 72, y);
+
+    // Footer link
+    ctx.fillStyle = "#c084fc";
+    ctx.font = "26px sans-serif";
+    ctx.fillText("Try it yourself at: https://letsdoit.co.in/#vibes", 72, canvas.height - 72);
+
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+    return blob ? new File([blob], "daily-vibe.png", { type: "image/png" }) : null;
+}
 
 // 5. Word Scramble Game Logic (with Rate Limiter & Local Fallback)
 const wordList = ["TAILWIND", "FIRESTORE", "JAVASCRIPT", "GITHUB", "VERCEL", "REACT", "FESTIVAL", "DATABASE"];
