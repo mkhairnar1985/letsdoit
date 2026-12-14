@@ -710,20 +710,21 @@ function syncSectionWithHash() {
     const hash = window.location.hash.replace(/^#/, "").toLowerCase();
     if (hash === "vibes") {
         window.switchTab("Vibe");
-        applySharedVibeFromUrl();
         const el = document.getElementById("vibes");
         if (el) {
-            el.scrollIntoView({ behavior: "smooth", block: "start" });
+            requestAnimationFrame(() => {
+                el.scrollIntoView({ behavior: "smooth", block: "start" });
+            });
         }
     }
 }
 
+syncSectionWithHash();
+window.addEventListener("DOMContentLoaded", syncSectionWithHash);
 window.addEventListener("hashchange", syncSectionWithHash);
 
-// Enter Key Support & Hash Initialization
+// Enter Key Support
 document.addEventListener('DOMContentLoaded', () => {
-    syncSectionWithHash();
-
     const mathInput = document.getElementById('mathAnswer');
     if (mathInput) {
         mathInput.addEventListener('keydown', (e) => {
