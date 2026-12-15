@@ -469,6 +469,12 @@ window.copyCurrentVibe = async function() {
 
 window.shareCurrentVibe = async function() {
     if (!currentVibeText) return;
+    
+    if (typeof window.gtag === "function") {
+    window.gtag("event", "vibe_shared", {
+        method: "whatsapp"
+    });
+}
 
     const shareUrl = buildVibeShareUrl();
     const shareMessage = `My Daily Vibe today: "${currentVibeText}" 🔮\n\nTry it yourself at: ${shareUrl}`;
